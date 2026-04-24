@@ -1,0 +1,76 @@
+
+podman build -t localhost/flask-image .
+
+rm flask.tar
+podman save localhost/flask-image -o flask.tar
+
+sudo k3s ctr images rm localhost/flask-image:latest
+sudo k3s ctr images import flask.tar
+
+kubectl delete pod nginx-flask-pod
+kubectl apply -f nginx-flask.yaml
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+systemctl status k3s
+sudo systemctl start k3s
+
+sudo  kubectl get pods -n kube-system
+sudo  kubectl cluster-info
+
+sudo kubectl get nodes
+sudo kubectl get pods -A
+sudo kubectl get deployments -A
+sudo kubectl get services -A
+sudo kubectl describe pod <name>
+
+
+kubectl logs <pod>
+
+kubectl run test --image=nginx
+
+
+
+kubectl get pods -w
+
+kubectl delete pod test
+
+
+
+sudo k3s crictl ps
+sudo k3s crictl images
+sudo k3s crictl pods
+
+
+sudo kubectl -n kube-system get configmap coredns -o yaml (----------inspect config maps)
+
+
+
+
+p run -it --rm --name flask --network dev-net -p 5000:5000 -e REDIS_HOST=redis flask-counter
+
+
+
+
+p run -d --replace --name redis --network dev-net -v redis-data:/data redis-image redis-server --appendonly yes
+
+
+

@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-flask-pod
+spec:
+  containers:
+    - name: nginx
+      image: nginx:alpine
+      imagePullPolicy: IfNotPresent
+      ports:
+        - containerPort: 8080
+          hostPort: 8080
+      securityContext:
+        runAsUser: 101
+        runAsGroup: 101
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+      volumeMounts:
+        - name: nginx-config
+          mountPath: /etc/nginx/conf.d/default.conf
+          subPath: nginx-flask.conf
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        - name: nginx-cache
+          mountPath: /var/cache/nginx
+        - name: nginx-run
+          mountPath: /run
+    - name: flask
+      image: localhost/flask-image
+      imagePullPolicy: Never
+      env:
+        - name: REDIS_HOST
+          value: redis
+        - name: APP_REDIS_PORT
+          value: "6379"
+      securityContext:
+        runAsUser: 101
+        runAsGroup: 101
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: nginx-config
+      configMap:
+        name: nginx-config
+    - name: tmp
+      emptyDir: {}
+    - name: nginx-cache
+      emptyDir: {}
+    - name: nginx-run
+      emptyDir: {}
+
